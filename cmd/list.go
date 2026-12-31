@@ -6,6 +6,7 @@ package cmd
 import (
 	"fmt"
 
+	"github.com/Azazel-s/gotodo/internal/task"
 	"github.com/spf13/cobra"
 )
 
@@ -17,7 +18,23 @@ var listCmd = &cobra.Command{
 	Short: "List task",
 	Args:  cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		fmt.Printf("TODO: list (filter=%s)\n", listFilter)
+		tasks, err := task.Load()
+		if err != nil {
+			return err
+		}
+
+		if len(tasks) == 0 {
+			fmt.Println("No tasks yet.")
+			return nil
+		}
+
+		for _, t := range tasks {
+			status := " "
+			if t.Done {
+				status = "✓"
+			}
+			fmt.Printf("[%s] #%d %s (priority=%s, due=%s)\n", status, t.ID, t.Title, t.Priority, t.Due)
+		}
 		return nil
 	},
 }

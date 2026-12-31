@@ -6,6 +6,7 @@ package cmd
 import (
 	"fmt"
 
+	"github.com/Azazel-s/gotodo/internal/task"
 	"github.com/spf13/cobra"
 )
 
@@ -15,7 +16,10 @@ var clearCmd = &cobra.Command{
 	Short: "Remove all task",
 	Args:  cobra.NoArgs,
 	RunE: func(cmd *cobra.Command, args []string) error {
-		fmt.Println("TODO: clear all task")
+		if err := task.Save([]task.Task{}); err != nil {
+			return err
+		}
+		fmt.Println("All tasks cleared.")
 		return nil
 	},
 }

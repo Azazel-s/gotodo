@@ -6,6 +6,7 @@ package cmd
 import (
 	"fmt"
 
+	"github.com/Azazel-s/gotodo/internal/task"
 	"github.com/spf13/cobra"
 )
 
@@ -20,8 +21,33 @@ var addCmd = &cobra.Command{
 	Short: "Add a new task",
 	Args:  cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		fmt.Printf("TODO: add %q (priory=%s, due=%s)\n",
-			args[0], addPriority, addDue)
+		if !task.ValidPriority(addPriority) {
+			return fmt.Errorf("invalid priority %q: use low|med|high", addPriority)
+		}
+		if !task.ValidDue(addDue) {
+			return fmt.Errorf("invalid due %q: use YYYY-MM-DD", addDue)
+		}
+
+		tasks, err := task.Load()
+		if err != nil {
+			return err
+		}
+
+		t := task.Task{
+			ID:       task.NextID(tasks),
+			Title:    args[0],
+			Priority: addPriority,
+			Due:      addDue,
+		}
+		tasks = append(tasks, t)
+
+		if err := task.Save(tasks); err != nil {
+			return err
+		}
+
+		fmt.Printf("Added #%d: %s\n", t.ID, t.Title)
+		path, _ := task.StorePath()
+		fmt.Printf("Saved to %s\n", path)
 		return nil
 	},
 }

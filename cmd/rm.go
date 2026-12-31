@@ -5,8 +5,8 @@ package cmd
 
 import (
 	"fmt"
-	"strconv"
 
+	"github.com/Azazel-s/gotodo/internal/task"
 	"github.com/spf13/cobra"
 )
 
@@ -16,11 +16,34 @@ var rmCmd = &cobra.Command{
 	Short: "Remove a task",
 	Args:  cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		id, err := strconv.Atoi(args[0])
+		id, err := parseID(args[0])
 		if err != nil {
-			return fmt.Errorf("invalid id %q: must be a number", args[0])
+			return err
 		}
-		fmt.Printf("TODO: remove #%d\n", id)
+
+		tasks, err := task.Load()
+		if err != nil {
+			return err
+		}
+
+		idx := -1
+		for i, t := range tasks {
+			if t.ID == id {
+				idx = i
+				break
+			}
+		}
+		if idx == -1 {
+			return fmt.Errorf("task #%d nor found", id)
+		}
+
+		tasks = append(tasks[:idx], tasks[idx+1:]...)
+
+		if err := task.Save(tasks); err != nil {
+			return err
+		}
+
+		fmt.Printf("Removed #%d\n", id)
 		return nil
 	},
 }

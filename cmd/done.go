@@ -5,8 +5,8 @@ package cmd
 
 import (
 	"fmt"
-	"strconv"
 
+	"github.com/Azazel-s/gotodo/internal/task"
 	"github.com/spf13/cobra"
 )
 
@@ -16,11 +16,32 @@ var doneCmd = &cobra.Command{
 	Short: "Mark a task as done",
 	Args:  cobra.ExactArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		id, err := strconv.Atoi(args[0])
+		id, err := parseID(args[0])
 		if err != nil {
-			return fmt.Errorf("invalid id %q: mist be a number", args[0])
+			return err
 		}
-		fmt.Printf("TODO: mark #%d done\n", id)
+
+		tasks, err := task.Load()
+		if err != nil {
+			return err
+		}
+
+		found := false
+		for i := range tasks {
+			if tasks[i].ID == id {
+				tasks[i].Done = true
+				found = true
+				break
+			}
+		}
+		if !found {
+			return fmt.Errorf("task #%d not found", id)
+		}
+
+		if err := task.Save(tasks); err != nil {
+			return err
+		}
+		fmt.Printf("Marked #%d as done\n", id)
 		return nil
 	},
 }
