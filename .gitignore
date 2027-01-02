@@ -1,14 +1,17 @@
-# Исполняемые файлы
-*.exe
+# Бинарники
+/gotodo
+/gotodo.exe
+/dist/
+
+# Покрытие тестов
 *.out
-*.test
+coverage.html
 
-# Файлы IDE
-.vscode/
+# IDE
 .idea/
+.vscode/
+*.swp
 
-# Локальные настройки
-.env
-
-# Системные файлы
+# ОС
 .DS_Store
+Thumbs.db
