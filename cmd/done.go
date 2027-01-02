@@ -7,6 +7,7 @@ import (
 	"fmt"
 
 	"github.com/Azazel-s/gotodo/internal/task"
+	"github.com/fatih/color"
 	"github.com/spf13/cobra"
 )
 
@@ -41,7 +42,7 @@ var doneCmd = &cobra.Command{
 		if err := task.Save(tasks); err != nil {
 			return err
 		}
-		fmt.Printf("Marked #%d as done\n", id)
+		color.Green("Marked #%d as done\n", id)
 		return nil
 	},
 }

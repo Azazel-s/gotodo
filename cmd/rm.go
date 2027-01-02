@@ -7,6 +7,7 @@ import (
 	"fmt"
 
 	"github.com/Azazel-s/gotodo/internal/task"
+	"github.com/fatih/color"
 	"github.com/spf13/cobra"
 )
 
@@ -43,7 +44,7 @@ var rmCmd = &cobra.Command{
 			return err
 		}
 
-		fmt.Printf("Removed #%d\n", id)
+		color.Green("Removed #%d\n", id)
 		return nil
 	},
 }

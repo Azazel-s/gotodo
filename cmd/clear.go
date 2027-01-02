@@ -4,9 +4,8 @@ Copyright © 2026 NAME HERE <EMAIL ADDRESS>
 package cmd
 
 import (
-	"fmt"
-
 	"github.com/Azazel-s/gotodo/internal/task"
+	"github.com/fatih/color"
 	"github.com/spf13/cobra"
 )
 
@@ -19,7 +18,7 @@ var clearCmd = &cobra.Command{
 		if err := task.Save([]task.Task{}); err != nil {
 			return err
 		}
-		fmt.Println("All tasks cleared.")
+		color.Green("All tasks cleared.")
 		return nil
 	},
 }

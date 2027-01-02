@@ -7,6 +7,7 @@ import (
 	"fmt"
 
 	"github.com/Azazel-s/gotodo/internal/task"
+	"github.com/fatih/color"
 	"github.com/spf13/cobra"
 )
 
@@ -45,9 +46,7 @@ var addCmd = &cobra.Command{
 			return err
 		}
 
-		fmt.Printf("Added #%d: %s\n", t.ID, t.Title)
-		path, _ := task.StorePath()
-		fmt.Printf("Saved to %s\n", path)
+		color.Green("Added #%d: %s\n", t.ID, t.Title)
 		return nil
 	},
 }

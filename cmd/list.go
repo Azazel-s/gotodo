@@ -7,6 +7,7 @@ import (
 	"fmt"
 
 	"github.com/Azazel-s/gotodo/internal/task"
+	"github.com/fatih/color"
 	"github.com/spf13/cobra"
 )
 
@@ -28,12 +29,50 @@ var listCmd = &cobra.Command{
 			return nil
 		}
 
-		for _, t := range tasks {
+		filtered, err := task.Filter(tasks, listFilter)
+		if err != nil {
+			return err
+		}
+
+		if len(filtered) == 0 {
+			fmt.Printf("No tasks match filter %q.\n", listFilter)
+			return nil
+		}
+
+		filtered = task.SortByDue(filtered)
+
+		high := color.New(color.FgBlue, color.Bold)
+		med := color.New(color.FgYellow)
+		done := color.New(color.Faint)
+		overdue := color.New(color.FgRed)
+		ok := color.New(color.FgGreen)
+
+		for _, t := range filtered {
+			var line *color.Color
+			switch {
+			case t.Done:
+				line = done
+			case task.IsOverdue(t):
+				line = overdue
+			case t.Priority == "high":
+				line = high
+			case t.Priority == "med":
+				line = med
+			default:
+				line = nil
+			}
+
 			status := " "
 			if t.Done {
-				status = "✓"
+				status = ok.Sprint("✓")
 			}
-			fmt.Printf("[%s] #%d %s (priority=%s, due=%s)\n", status, t.ID, t.Title, t.Priority, t.Due)
+
+			text := fmt.Sprintf("[%s] #%d %s (priority=%s, due=%s)", status, t.ID, t.Title, t.Priority, t.Due)
+			if line != nil {
+				line.Println(text)
+			} else {
+				fmt.Println(text)
+			}
 		}
 		return nil
 	},

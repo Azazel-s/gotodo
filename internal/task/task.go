@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"time"
 )
 
@@ -99,4 +100,70 @@ func ValidDue(due string) bool {
 	}
 	_, err := time.Parse("2006-01-02", due)
 	return err == nil
+}
+
+func Filter(tasks []Task, filter string) ([]Task, error) {
+	switch filter {
+	case "", "all":
+		return tasks, nil
+	case "done":
+		return filterFunc(tasks, func(t Task) bool { return t.Done }), nil
+	case "todo":
+		return filterFunc(tasks, func(t Task) bool { return !t.Done }), nil
+	case "high":
+		return filterFunc(tasks, func(t Task) bool { return t.Priority == "high" }), nil
+	case "med":
+		return filterFunc(tasks, func(t Task) bool { return t.Priority == "med" }), nil
+	case "low":
+		return filterFunc(tasks, func(t Task) bool { return t.Priority == "low" }), nil
+	case "overdue":
+		return filterFunc(tasks, IsOverdue), nil
+	default:
+		return nil, fmt.Errorf("unknow filter %q: use all|done|todo|high|med|low|overdue", filter)
+	}
+
+}
+
+func filterFunc(tasks []Task, keep func(Task) bool) []Task {
+	out := make([]Task, 0, len(tasks))
+	for _, t := range tasks {
+		if keep(t) {
+			out = append(out, t)
+		}
+	}
+	return out
+}
+
+func SortByDue(tasks []Task) []Task {
+	out := make([]Task, len(tasks))
+	copy(out, tasks)
+	slices.SortStableFunc(out, func(a, b Task) int {
+		if a.Done != b.Done {
+			if a.Done {
+				return 1
+			}
+			return -1
+		}
+		if a.Due == b.Due {
+			return 0
+		}
+		if a.Due == "" {
+			return 1
+		}
+		if b.Due == "" {
+			return -1
+		}
+		if a.Due < b.Due {
+			return -1
+		}
+		return 1
+	})
+	return out
+}
+
+func IsOverdue(t Task) bool {
+	if t.Done || t.Due == "" {
+		return false
+	}
+	return t.Due < time.Now().Format("2006-01-02")
 }
